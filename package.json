@@ -1,0 +1,45 @@
+{
+  "name": "musicsync",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "tsx --test tests/*.test.ts tests/cider-plugin.test.mjs",
+    "test:cider-linux": "node --test tests/cider-linux.test.mjs",
+    "build:cider": "node scripts/build-cider-plugin.mjs",
+    "build:release": "node scripts/package-release.mjs",
+    "build:plugin": "node scripts/package-plugin.mjs",
+    "test:ui": "node tests/screenshots.mjs && node --import tsx tests/manager-smoke.mjs",
+    "preview": "vite preview",
+    "smoke": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@tanstack/react-virtual": "^3.13.0",
+    "@types/express": "^5.0.6",
+    "express": "^5.3.0",
+    "fflate": "^0.8.2",
+    "idb-keyval": "^6.2.2",
+    "lucide-react": "^0.545.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "sharp": "0.35.6",
+    "tldts": "7.6.10",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.56",
+    "prettier": "^3",
+    "tailwindcss": "^4",
+    "tsx": "^4",
+    "typescript": "^5.9",
+    "vite": "^7"
+  }
+}

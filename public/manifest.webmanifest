@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "MusicSync Library Studio",
+  "short_name": "MusicSync",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#eaf6fa",
+  "theme_color": "#eaf6fa",
+  "icons": [
+    {"src":"/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

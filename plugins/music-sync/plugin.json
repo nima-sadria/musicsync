@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "music-sync",
+  "version": "1.2.0",
+  "description": "Inspect and organize MusicSync playlists, research individual tracks and change playlist covers.",
+  "author": {
+    "name": "MusicSync"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "MusicSync",
+        "shortDescription": "Organize playlists and connect to Cider",
+        "longDescription": "Read your Hezel working library, organize rock and metal with track-specific evidence, update covers, and undo changes on your MusicSync server.",
+        "developerName": "MusicSync",
+        "category": "Entertainment",
+        "capabilities": ["Interactive"],
+        "defaultPrompt": [
+          "Review my personal playlists without changing them.",
+          "Find the right playlist for this rock or metal track using reliable sources.",
+          "Design a unique cover for this playlist."
+        ],
+        "logo": "assets/icon.png",
+        "composerIcon": "assets/icon.png"
+      }
+    }
+  }
+}

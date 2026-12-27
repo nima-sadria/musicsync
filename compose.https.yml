@@ -1,0 +1,6 @@
+services:
+  musicsync:
+    environment:
+      PANEL_HASH_FILE: /data/panel.sha256
+      AUTO_CONNECT: "1"
+      PUBLIC_ORIGIN: "${MUSICSYNC_ORIGIN}"

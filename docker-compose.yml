@@ -1,0 +1,14 @@
+services:
+  musicsync:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MUSICSYNC_PORT:-8080}:8080"
+    volumes:
+      - musicsync-data:/data
+    environment:
+      AUTO_CONNECT: "0"
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  musicsync-data:
