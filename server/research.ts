@@ -4,6 +4,7 @@ import {
   publisher,
   enoughSources,
   checkFit,
+  citationsInRange,
   unverified,
 } from "./evidence.ts";
 import { z } from "zod";
@@ -34,6 +35,11 @@ export const answer = z
 export const modelAnswer = answer.extend({
   items: z.array(decision.required()).min(1).max(5),
 });
+function citationsValid(d: z.infer<typeof decision>) {
+  return citationsInRange(d.sources.length, [
+    d.reason, ...d.observations, ...Object.values(d.ballad),
+  ]);
+}
 // Keep insufficient evidence visible while preventing a weak classification
 // from pausing unrelated tracks or seeding an automatic cover.
 export function screenResult(
@@ -47,12 +53,13 @@ export function screenResult(
     observations = valid.map((x) => x.note);
   if (
     sources.length !== d.sources.length ||
+    !citationsValid(d) ||
     !enoughSources(sources, observations)
   )
     return {
       ...d,
       sources,
-      observations,
+      observations: observations.map(note => note.replace(/\[[0-9,\s–—-]+\]/g, "").trim() || "Unverified"),
       target: null,
       newPlaylist: null,
       genre: "Unverified",
@@ -215,6 +222,7 @@ export function research(store: LibraryStore) {
         d.ballad.verdict === "uncertain" &&
         !d.target &&
         !d.newPlaylist;
+      if (!citationsValid(d)) throw Error("Source reference outside the supplied list");
       if (
         d.sources.some((url) => !publisher(url)) ||
         d.sources.length !== d.observations.length ||

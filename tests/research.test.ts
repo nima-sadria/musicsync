@@ -3,7 +3,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CiderBridge } from "../server/cider";
 import { research, screenResult } from "../server/research";
-import { publisher, checkFit } from "../server/evidence";
+import { publisher, checkFit, citationsInRange } from "../server/evidence";
+test("Reject missing references and malformed source URLs", () => {
+  assert.ok(citationsInRange(3, ["[1, 2–3]", null]));
+  for (const ref of ["[0]", "[3,4]", "[1–7]", "[6]"])
+    assert.equal(citationsInRange(3, [ref]), false);
+  for (const url of ["https://example.org/a [6]", "https://example.org/x}", "https://example.org/xhttps://another.test"])
+    assert.equal(publisher(url), "");
+});
 const evidence = {
   sources: [
     "https://example.org/review",

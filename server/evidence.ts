@@ -32,7 +32,7 @@ export const unverified: Profile = {
 };
 
 export function publisher(raw: string) {
-  if (!URL.canParse(raw)) return "";
+  if (!URL.canParse(raw) || /[\s{}]|https?:.*https?:\/\//i.test(raw)) return "";
   const url = new URL(raw);
   if (url.protocol !== "https:" || url.username || url.password) return "";
   const host = url.hostname.replace(/\.+$/, "");
@@ -49,6 +49,15 @@ export function publisher(raw: string) {
   )
     return "";
   return domain;
+}
+export function citationsInRange(count: number, fields: (string | null)[]) {
+  for (const field of fields) {
+    for (const match of (field ?? "").matchAll(/\[([0-9,\s–—-]+)\]/g)) {
+      const refs = match[1].match(/\d+/g) ?? [];
+      if (refs.some(n => Number(n) < 1 || Number(n) > count)) return false;
+    }
+  }
+  return true;
 }
 export function enoughSources(urls: string[], notes: string[]) {
   const domains = urls.map(publisher);
