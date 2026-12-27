@@ -15,12 +15,22 @@ docker compose -f compose.install.yml start
 
 The local panel trusts requests to localhost. Avoid shared or untrusted hosts. Never expose this mode through a reverse proxy.
 
+## Prebuilt image
+
+On Linux x86-64 or Docker Desktop in Linux container mode, download both `musicsync-linux-amd64.tar.gz` and its `.sha256` file from the same release. From that directory, verify and load the tested image. The following commands start a fresh local instance on loopback. Use a different port if the installer is already running.
+
+```bash
+sha256sum -c musicsync-linux-amd64.tar.gz.sha256
+docker load -i musicsync-linux-amd64.tar.gz
+docker run -d --name musicsync-local --restart unless-stopped --security-opt no-new-privileges:true -p 127.0.0.1:8080:8080 -v musicsync-local-data:/data musicsync:v1.0.1
+```
+
 ## HTTPS and mobile
 
 For a fresh private deployment, replace the example host with your own HTTPS origin. Use a dedicated host without a path or trailing slash.
 
 ```bash
-curl -fsSL https://github.com/nima-sadria/musicsync/releases/download/v1.0.0/install.sh | MUSICSYNC_ORIGIN=https://music.example.org bash
+curl -fsSL https://github.com/nima-sadria/musicsync/releases/download/v1.0.1/install.sh | MUSICSYNC_ORIGIN=https://music.example.org bash
 ```
 
 1. Terminate TLS at a reverse proxy on the same host. Forward the entire domain to `127.0.0.1:8080`. Preserve the original Host, Origin and Authorization headers. Allow archive uploads and streaming MCP responses.

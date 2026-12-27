@@ -46,10 +46,19 @@ jobs:
           cd "$RUNNER_TEMP/install"
           docker compose -f compose.install.yml up -d --build --wait --wait-timeout 120
           curl -fsS -H 'X-Studio: 1' http://127.0.0.1:8080/api/status?brief=1 | grep '"revision":0'
-      - uses: actions/upload-artifact@v4
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            docker tag "$(docker compose -f compose.install.yml images -q musicsync)" "musicsync:$GITHUB_REF_NAME"
+            cd "$GITHUB_WORKSPACE"
+            docker save "musicsync:$GITHUB_REF_NAME" | gzip -1 > musicsync-linux-amd64.tar.gz
+            sha256sum musicsync-linux-amd64.tar.gz > musicsync-linux-amd64.tar.gz.sha256
+          fi
+      - uses: actions/upload-artifact@v6
         with:
           name: musicsync
+          compression-level: 0
           path: |
+            musicsync-linux-amd64.tar.gz
+            musicsync-linux-amd64.tar.gz.sha256
             public/install.sh
             public/musicsync-release.tgz
             public/musicsync-release.tgz.sha256
@@ -63,27 +72,28 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           name: musicsync
       - name: Publish the tested source package to GHCR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir build
-          tar xzf public/musicsync-release.tgz -C build
-          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_REF_NAME"
+          sha256sum -c musicsync-linux-amd64.tar.gz.sha256
+          docker load -i musicsync-linux-amd64.tar.gz
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/server:$GITHUB_REF_NAME"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$image" build
+          docker tag "musicsync:$GITHUB_REF_NAME" "$image"
           docker push "$image"
   release:
-    needs: publish
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           name: musicsync
       - name: Attach verified files to the versioned release
@@ -91,8 +101,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           (cd public && sha256sum -c musicsync-release.tgz.sha256)
+          sha256sum -c musicsync-linux-amd64.tar.gz.sha256
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "MusicSync $GITHUB_REF_NAME" \
             --notes "Self-hosted playlist workspace with glass UI, evidence-based reviews and a read-only Cider preview. See the README for installation and account setup." \
             public/install.sh public/musicsync-release.tgz public/musicsync-release.tgz.sha256 \
+            musicsync-linux-amd64.tar.gz musicsync-linux-amd64.tar.gz.sha256 \
             dist-cider/MusicSync-Cider-preview.zip

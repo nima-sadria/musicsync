@@ -11,7 +11,7 @@ A self-hosted workspace for Hezel backups, playlist organization and evidence-ba
 On Linux or macOS with Bash, curl, OpenSSL, tar and a running Docker engine with Compose v2.20 or later, run
 
 ```bash
-curl -fsSL https://github.com/nima-sadria/musicsync/releases/download/v1.0.0/install.sh | bash
+curl -fsSL https://github.com/nima-sadria/musicsync/releases/download/v1.0.1/install.sh | bash
 ```
 
 Open [localhost:8080](http://localhost:8080). On Windows with Docker Desktop in Linux container mode, run the command in Git Bash. The installer verifies the release archive, builds the app and waits for container health. It uses `~/musicsync-install` and a persistent Docker volume. It refuses to replace an existing directory.

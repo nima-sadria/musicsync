@@ -6,7 +6,7 @@ docker compose version >/dev/null || { echo "Docker Compose is required." >&2; e
 command -v openssl >/dev/null || { echo "OpenSSL is required." >&2; exit 1; }
 command -v curl >/dev/null || { echo "curl is required." >&2; exit 1; }
 target="${MUSICSYNC_DIR:-$HOME/musicsync-install}"
-url="${MUSICSYNC_RELEASE_URL:-https://github.com/nima-sadria/musicsync/releases/download/v1.0.0/musicsync-release.tgz}"
+url="${MUSICSYNC_RELEASE_URL:-https://github.com/nima-sadria/musicsync/releases/download/v1.0.1/musicsync-release.tgz}"
 if [ -n "${MUSICSYNC_ORIGIN:-}" ] && ! [[ "$MUSICSYNC_ORIGIN" =~ ^https://[a-z0-9.-]+(:[0-9]{1,5})?$ ]]; then
   echo "Use an HTTPS origin without a path or trailing slash." >&2
   exit 1
