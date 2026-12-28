@@ -2,8 +2,8 @@ ce_prefix: musicsync
 identifier: ir.headbangers.musicsync
 pluginKitVersion: 4.0.0
 name: MusicSync
-description: Sync editable playlists and preview copies.
-version: 0.3.0
+description: Sync editable playlists and test, copy and undo tracks.
+version: 0.4.2
 author: MusicSync
 entry:
   plugin.js:

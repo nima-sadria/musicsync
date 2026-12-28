@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "tsx --test tests/*.test.ts tests/cider-plugin.test.mjs",
+    "test": "tsx --test tests/*.test.ts tests/cider-plugin.test.mjs tests/cider-transfer.test.mjs tests/cider-settings.test.mjs",
     "test:cider-linux": "node --test tests/cider-linux.test.mjs",
     "build:cider": "node scripts/build-cider-plugin.mjs",
     "build:release": "node scripts/package-release.mjs",

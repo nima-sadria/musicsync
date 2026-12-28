@@ -1,3 +1,6 @@
+import { controls } from './controls.js'
+import { transfer } from './transfer.js'
+const plan = typeof __TRANSFER_PLAN__ === 'undefined' ? null : __TRANSFER_PLAN__
 import { ciderReader, preview } from './library.js'
 
 const identifier = 'ir.headbangers.musicsync'
@@ -9,32 +12,73 @@ function setup() {
   const ui = host.attachShadow({mode:'open'})
   ui.innerHTML = `
   <style>
-  :host{font:14px/1.45 system-ui;color:#f8f8fa;color-scheme:dark}
-  *{box-sizing:border-box}button,select,input{font:inherit;color:inherit;border-radius:9px;padding:9px 12px;background:#303038;border:1px solid #494951;min-width:0}
-  button{cursor:pointer;font-weight:600}button:hover{filter:brightness(1.15)}button:disabled{opacity:.55;cursor:default}
-  #open{position:fixed;right:20px;bottom:105px;z-index:100000;background:#22222a;box-shadow:0 3px 18px #0004;border-radius:24px;color:#fff}
-  #open b,small{color:#ff7189}dialog{width:min(720px,95vw);max-height:88vh;overflow:auto;background:#19191e;color:#fff;border:1px solid #45454e;border-radius:20px;padding:22px;box-shadow:0 25px 80px #0007}
-  dialog::backdrop{background:#0008}header,.tools{display:flex;align-items:center;gap:10px}
-  strong{font-size:22px}small{margin-right:auto;font-size:12px}.tools>*{flex:1}
-  p{color:#bcbcc8;margin:10px 0}#songs{height:32vh;overflow:auto;border-block:1px solid #393940;margin:10px 0}
+  :host{font:15px/1.45 Urbanist,"Segoe UI",sans-serif;color-scheme:light dark;
+    --ink:#0b1f33;--muted:#465f74;--accent:#245a91;--pane:#f6fcff;--bg:#eaf6fa;--glow:#bfe3ee;
+    --glass:#ffffffad;--edge:#ffffffb0;--line:#20547b29;--pick:#3474ad22;--focus:#245a91}
+  @media(prefers-color-scheme:dark){
+    :host{--ink:#f2fbff;--muted:#b4cbdf;--accent:#a6dafa;--pane:#102b43;--bg:#0b1f33;--glow:#1a4566;
+      --glass:#102c46bf;--edge:#aadeff21;--line:#c2ebff33;--pick:#89caff30;--focus:#a6dafa}
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  button,select,input{font:inherit;color:var(--ink);border-radius:11px;padding:9px 13px;background:var(--glass);border:1px solid var(--line);min-width:0}
+  option{color:var(--ink);background:var(--pane)}
+  button,summary{cursor:pointer;font-weight:600}
+  button:hover,summary:hover{background:var(--pick)}
+  button:disabled{opacity:.55;cursor:default}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  #open{position:fixed;right:20px;bottom:105px;z-index:100000;background:var(--pane);box-shadow:0 4px 18px #04112133;border-radius:24px}
+  #open b,small,summary{color:var(--accent)}
+  dialog{width:min(720px,95vw);max-height:88vh;overflow:auto;color:var(--ink);border:1px solid var(--edge);
+    background:radial-gradient(ellipse at 95% 95%,var(--glow),transparent 65%),linear-gradient(155deg,var(--pane),var(--bg) 70%);
+    border-radius:22px;padding:22px;box-shadow:0 22px 56px #04112144}
+  dialog::backdrop{background:#04112166;backdrop-filter:blur(5px)}
+  header,.tools,summary{display:flex;align-items:center;gap:10px}
+  strong{font-size:23px;letter-spacing:-.6px;margin-right:auto}
+  #close{font-size:22px;line-height:1;border-radius:50%;width:40px;padding:8px}
+  .tools>*{flex:1}
+  details{margin:16px 0;background:var(--glass);border:1px solid var(--edge);border-radius:16px;box-shadow:0 12px 28px -14px #22587f38}
+  summary{padding:13px 16px;border-radius:15px;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary:before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid currentColor;background:radial-gradient(circle,currentColor 2px,transparent 3px)}
+  summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  details[open] summary:after{transform:rotate(225deg)}
+  small{margin-left:auto;font-weight:500}
+  form{padding:0 16px 14px}
+  label{display:block;font-weight:600;font-size:14px;margin:6px 0 12px}
+  label input{display:block;width:100%;margin-top:5px;font-weight:400;background:var(--pane)}
+  input:disabled{opacity:1;background:transparent;color:var(--ink)}
+  p,span{color:var(--muted)}
+  p{margin:10px 0;font-size:14px}
+  #songs{height:30vh;overflow:auto;border-block:1px solid var(--line);margin:10px 0}
   #songs button{display:block;background:none;border:0;text-align:left;width:100%;font-weight:400;overflow-wrap:anywhere}
-  #songs button:hover{background:#303038}#songs button[aria-pressed=true]{background:#562338}
-  span{display:block;color:#bcbcc8;font-size:12px}#preview{background:#d9254a;border:0;flex:0 0 auto}
-  output{display:block;margin-top:12px;color:#ffb0be;overflow-wrap:anywhere}
+  #songs button:hover,#songs button[aria-pressed=true]{background:var(--pick)}
+  span{display:block;font-size:13px}
+  #preview,#pair,#apply{background:#305f98;border:0;color:white;flex:none}
+  #preview:hover,#pair:hover,#apply:hover{background:#214e81}
+  #apply,#history{margin-top:10px}
+  output{display:block;margin-top:12px;color:var(--accent);overflow-wrap:anywhere}
+  @media(max-width:520px){dialog{padding:12px}.tools{align-items:stretch;flex-direction:column}summary{flex-wrap:wrap;padding:11px}strong{font-size:19px}}
   </style>
   <button id="open"><b>♫</b> MusicSync</button>
-  <dialog aria-label="MusicSync"><header><strong>MusicSync</strong><small>LIBRARY BRIDGE</small>
+  <dialog aria-label="MusicSync"><header><strong>MusicSync</strong>
   <button id="reload">Refresh</button><button id="close" aria-label="Close">×</button></header>
-  <details><summary>Connect to MusicSync</summary>
-  <input aria-label="MusicSync HTTPS origin" type="url" id="origin" placeholder="https://music.example.org">
-  <input aria-label="One-time pairing code" type="password" id="pairCode" autocomplete="off" placeholder="One-time pairing code">
-  <button id="pair">Connect</button><button id="stop">Disconnect</button>
-  <p id="bridge" role="status">Only editable playlist metadata is shared. No Apple credentials.</p></details>
+  <details id="settings" open><summary>Connection settings <small id="connection">Not paired</small></summary>
+  <form id="connect">
+  <label>MusicSync server<input type="url" id="origin" placeholder="https://music.example.org" required></label>
+  <div id="login">
+  <p>Open Curator in MusicSync and generate a pairing code under Cider connection.</p>
+  <label>One-time pairing code<input type="password" id="pairCode" autocomplete="off" required></label>
+  <button type="submit" id="pair">Connect</button></div>
+  <button type="button" id="stop" hidden>Disconnect</button>
+  <p id="bridge" role="status">MusicSync reads editable playlists. Your Apple credentials stay in Cider.</p></form></details>
   <p id="stats" role="status"></p>
-  <div class="tools"><select id="source" aria-label="Source playlist"></select>
+  <div id="inputs"><div class="tools"><select id="source" aria-label="Source playlist"></select>
   <input id="query" placeholder="Find a song or artist" type="search" aria-label="Search tracks"></div>
   <p id="count"></p><div id="songs"></div>
   <div class="tools"><select id="target" aria-label="Copy to"></select><button id="preview">Preview copy</button></div>
+  <button id="apply" hidden></button></div>
+  <div id="history" hidden><div class="tools"><select id="receipts" aria-label="Verified copies"></select><button id="undo">Undo copy</button></div></div>
   <output id="result"></output></dialog>`
   document.body.append(host)
   const $ = id => ui.getElementById(id)
@@ -57,12 +101,20 @@ function setup() {
     return path.startsWith('jobs/') ? null : response.json()
   }
   const savedKey = identifier + '.pairedServer'
+  function connection(paired,collapse=false){
+    $('login').hidden=paired
+    $('stop').hidden=!paired
+    $('pairCode').disabled=paired
+    $('origin').disabled=paired
+    $('pair').disabled=paired
+    $('connection').textContent=paired?'Paired':'Not paired'
+    if(!paired || collapse)$('settings').open=!paired
+  }
   function stop(forget = true){
     if(forget)try{localStorage.removeItem(savedKey)}catch{}
     clearTimeout(session?.timer)
     session = undefined
-    $('origin').disabled=false
-    $('pair').disabled=false
+    connection(false)
     note('Disconnected')
   }
   host.addEventListener('shutdown',()=>stop(false))
@@ -70,12 +122,18 @@ function setup() {
     try {
       const task = await post('next',{},current)
       if(current!==session) return
+      if($('connection').textContent==='Retrying')note('Connection restored.')
+      $('connection').textContent='Connected'
       if(task){
         let reply={status:'failed',result:{error:'Sync only. Check Cider sign-in and refresh.'}}
+        if(plan && current.origin===plan.origin && ['create','tracks','add','remove'].includes(task.action.kind)){
+          reply=await transfer({app:window.CiderApp,reader,plan,action:task.action,storage:localStorage,
+            active:()=>current===session,save:data=>post('jobs/'+encodeURIComponent(task.id)+'/preimage',data,current)})
+        }
         if(task.action.kind==='info'){
           const app=window.CiderApp
           const methods=o=>Object.keys(o||{}).filter(k=>/playlist|track/i.test(k)&&typeof o[k]==='function')
-          reply={status:'done',result:{version:'0.3.0',store:methods(app?.musicKitStore),app:methods(app),music:typeof window.MusicKit?.getInstance?.()?.api?.music==='function'}}
+          reply={status:'done',result:{version:'0.4.2',authorized:!!plan && plan.expires>Date.now(),playlists:Object.getOwnPropertyNames(app?.CiderPlaylists?.prototype||app?.CiderPlaylists||{}),store:methods(app?.musicKitStore),app:methods(app),music:typeof window.MusicKit?.getInstance?.()?.api?.music==='function'}}
         }
         if(task.action.kind==='sync'){
           note('Reading playlists…')
@@ -88,12 +146,16 @@ function setup() {
     } catch(e) {
       if(current!==session) return
       if(e.message==='401') return stop()
+      $('connection').textContent='Retrying'
       note('Connection interrupted. Retrying…')
     }
     if(current===session) current.timer=setTimeout(()=>poll(current),5000)
   }
   $('stop').onclick=()=>stop()
-  $('pair').onclick=async()=>{
+  $('connect').onsubmit=async event=>{
+    event.preventDefault()
+    if(session)return
+    note('Connecting…')
     const current=session={}
     $('pair').disabled=true
     const code=$('pairCode').value.trim()
@@ -104,17 +166,24 @@ function setup() {
       const paired=await post('pair',{code,label:'Cider · MusicSync'},current)
       if(current!==session)return
       current.token=paired.token
-      try{localStorage.setItem(savedKey,current);note('Connected on this device. Disconnect to forget this connection.')}catch{note('Connected for this session.')}
+      connection(true)
+      try{localStorage.setItem(savedKey,JSON.stringify({token:current.token,origin:current.origin}));note('Connected on this device. Disconnect to forget this connection.')}catch{note('Connected for this session.')}
       void poll(current)
     }catch{if(current===session){stop();note('Could not connect. Check network and pairing code.')}}
   }
   try {
+    if(typeof __LEGACY_HOME__ !== 'undefined' && !localStorage.getItem(savedKey)){
+      const token=localStorage.getItem(identifier+'.device')
+      if(token){
+        localStorage.setItem(savedKey,JSON.stringify({origin:__LEGACY_HOME__,token}))
+        localStorage.removeItem(identifier+'.device')
+      }
+    }
     const stored=JSON.parse(localStorage.getItem(savedKey) || 'null')
     if(stored?.token){
       session={token:stored.token,origin:serverOrigin(stored.origin)}
       $('origin').value=session.origin
-      $('origin').disabled=true
-      $('pair').disabled=true
+      connection(true,true)
       note('Connected on this device. Disconnect to forget this connection.')
       void poll(session)
     }
@@ -122,7 +191,9 @@ function setup() {
   // Device setup
   let lists = [], songs = [], selected, revision = 0
   const status = msg => { $('result').textContent = msg }
+  const actions=controls({$,host,reader,status,refresh})
   function invalidate() {
+    actions.invalidate()
     revision++
     status('The original playlist stays unchanged. No changes will be sent.')
     $('preview').disabled = !selected || !$('target').value
@@ -211,6 +282,7 @@ function setup() {
       const tracks = await reader.tracks(dst.id)
       if (rev !== revision) return
       const copy = preview(src,selected,dst,tracks)
+      actions.prepare(selected,dst,tracks)
       status('Preview · '+selected.name+' → '+dst.name+' · '+tracks.length+' → '+copy.position+' tracks. '+src.name+' stays unchanged.')
     } catch(e) {
       if (rev === revision) status(e?.message?.startsWith('This recording') || e?.message?.startsWith('Select an existing') ? e.message : 'Cannot verify destination. Refresh to retry.')
@@ -218,6 +290,6 @@ function setup() {
   }
   dialog.addEventListener('keydown',e=>e.stopPropagation())
 }
-export default { identifier, name:'MusicSync', version:'0.3.0', ce_prefix:'musicsync',
+export default { identifier, name:'MusicSync', version:'0.4.2', ce_prefix:'musicsync',
   pluginKitVersion:'4.0.0', CustomElements:{}, setup,
   teardown(){const host=document.getElementById(rootId);host?.dispatchEvent(new Event('shutdown'));host?.remove()} }

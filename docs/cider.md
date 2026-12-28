@@ -7,7 +7,10 @@
 3. Open MusicSync → Curator → Cider connection as an administrator. Select **Generate pairing code**. Enter your server HTTPS origin and the one-time code in the MusicSync plugin's Connect panel within ten minutes.
 4. Select **Sync library** in MusicSync. Keep Cider running for live reads. The last completed snapshot stays available when Cider closes. Pairing persists in Cider's local storage when available. To remove access, revoke the device in MusicSync and use Disconnect in the plugin.
 
-The plugin reads editable playlists, preserves ordered track IDs and previews copies. It cannot change your library. The private test harness for a disposable playlist is excluded from the release. Deleting that test playlist does not prove that an individual song can safely be removed from a personal playlist.
+5. Select a source song and an editable destination in the Cider plugin. **Preview copy** reads the playlist without changing it. For a track with catalog and album details, the next button explicitly authorizes a real add and Undo in an empty MusicSync QA playlist, followed by one copy to the selected destination. The plugin leaves the empty QA playlist for reuse. A changed destination or failed test stops the copy. The source stays intact.
+6. Select a verified receipt in the plugin and choose **Undo copy** to remove that one addition. The plugin checks the entire ordered destination first. Undo requires the same device storage and unchanged playlist. It only reverses playlist membership. Apple Music may also add songs to the library according to your settings. If verification times out, check the actual playlist before another attempt.
+
+The standard build accepts remote sync requests only. Remote writes require a device build bound to a specific server, expiring plan, recording and destination. A review in MusicSync never applies automatically.
 
 ## Find a playlist and design a cover
 

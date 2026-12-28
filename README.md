@@ -32,9 +32,9 @@ For a source checkout, run `docker compose up -d --build --wait`. Keep the local
 | Workspace | Docker | A private working copy, original archives and exports |
 | Research and cover generation | Optional ChatGPT sign-in using the included Codex CLI | Online analysis, source links and downloadable artwork |
 | Chat integration | Optional HTTPS MCP endpoint and OAuth | Sandbox first, then authorized workspace access |
-| Cider | Optional desktop plugin paired with the server | Read editable playlists and preview changes |
+| Cider | Optional desktop plugin paired with the server | Preview, test, copy and undo individual tracks in Cider |
 
-The Cider preview plugin does not write to Apple Music. Workspace undo applies to MusicSync edits. Keep credentials, backups and review data private. See [what leaves the server](docs/setup.md#data-and-recovery).
+The [Cider plugin](docs/cider.md) can change Apple Music when you confirm a copy or undo in Cider. Workspace undo applies to MusicSync edits. Keep credentials, backups and review data private. See [what leaves the server](docs/setup.md#data-and-recovery).
 
 ## Gallery
 

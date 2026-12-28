@@ -25,7 +25,13 @@ const panelStyles = `*{box-sizing:border-box}body{margin:0;display:grid;place-it
 main{width:min(400px,92vw);padding:32px;border:1px solid #fff;background:#ffffffad;box-shadow:0 22px 56px #12385e24;backdrop-filter:blur(18px);border-radius:20px}
 b,summary{color:#245a91}label{display:block;margin-top:16px}summary{cursor:pointer}h1{letter-spacing:-1px}input,button{display:block;width:100%;font:inherit;border-radius:10px;padding:13px;margin-top:10px;color:white}
 input{background:white;color:#0b1f33;border:1px solid #839fb5}button{background:#305f98;border:0;font-weight:600;margin-top:20px;cursor:pointer}
-p[role=alert]{color:#982717}p{color:#465f74;font-size:14px;line-height:1.6}a{color:#245a91}form{margin-bottom:16px}`;
+p[role=alert]{color:#982717}p{color:#465f74;font-size:14px;line-height:1.6}a{color:#245a91}form{margin-bottom:16px}
+:focus-visible{outline:3px solid #3e6fab;outline-offset:3px}button:hover{background:#214e81}
+@media(prefers-color-scheme:dark){
+body{color-scheme:dark;background:radial-gradient(ellipse at 95% 88%,#1a4566,transparent 65%),linear-gradient(155deg,#102b43,#0b1f33 70%);color:#f2fbff}
+main{background:#102c46b8;border-color:#aadeff35;box-shadow:0 12px 26px -14px #04112177}
+b,summary,a{color:#a6dafa}p{color:#b4cbdf}input{background:#0b1f33;color:#f2fbff;border-color:#7fb4cc}
+p[role=alert]{color:#ffb6a6}:focus-visible{outline-color:#a6dafa}}`;
 const form = (
   failed: boolean, username: string, review="", tab="",
 ) => `<!doctype html><html lang="en"><meta charset="utf-8">
@@ -34,6 +40,7 @@ const form = (
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MusicSync">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#0b1f33">
 <meta name="theme-color" content="#eaf6fa">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
